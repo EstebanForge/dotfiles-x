@@ -153,7 +153,7 @@ Gate: `ss -tln '( sport = :443 )'`. A listener on `100.100.10.10` (tailscale0) i
 
 ### Linux: agentmemory server (local instance)
 
-Problem: agentmemory runs on this machine as a systemd --user service (migrated from Unraid `whitebox` on 2026-10-26; the whitebox container is stopped and retired). The iii engine heap-loads the whole state store, so RAM tracks store size and grows without maintenance. Deletions never shrink the persisted bm25 index shards; only an index rebuild does.
+Problem: agentmemory runs on `attd-zenless` machine as a systemd --user service. The iii engine heap-loads the whole state store, so RAM tracks store size and grows without maintenance. Deletions never shrink the persisted bm25 index shards; only an index rebuild does.
 
 Solution (applied 2026-10-26): pruned 50k stale observations (engine RSS 3.97G to 1.16G, store 3.1G to 240M). Solution (applied 2026-11-15): dropped the hand-rolled engine launcher for the stock CLI compose flow after a CLI/engine version-skew crash loop (see Notes).
 
@@ -164,7 +164,6 @@ Components:
 - Weekly maintenance: `agentmemory-maint.timer` (Sun 04:00 +15m jitter, Persistent) runs `~/.local/bin/agentmemory-maint` (repo-symlinked, registered in `dots.sh`): eviction pass, then bm25 index rebuild (stop unit, move `state_store.db/mem%3Aindex*` aside, start, wait livez, sanity smart-search, delete stale shards only on success; auto-restore on failure).
 - Evict cost trap: the real evict pass recovers each stale session individually; with `AGENTMEMORY_AUTO_COMPRESS=true` plus a provider key that is one LLM summarize per session. The script dry-runs first and skips the real pass when staleSessions > 200. Bulk catch-ups must be supervised.
 - Lean env (`~/.agentmemory/.env`, mode 600): `AGENTMEMORY_AUDIT_RETENTION_MONTHS=9`, `AGENTMEMORY_CAPTURE_OUTPUT_MAX=3000`, `CONSOLIDATION_INTERVAL_MS=43200000`, `AGENTMEMORY_III_VERSION=0.25.1` (must track the CLI's engine pin). Keep `EMBEDDING_PROVIDER` unset (BM25-only; enabling embeddings grows RAM).
-- Last-resort backup: whitebox's stopped agentmemory container still holds the pristine pre-migration store (the pre-prune data tar on whitebox was deleted 2026-10-26 once the pruned local store proved stable).
 
 Management:
 

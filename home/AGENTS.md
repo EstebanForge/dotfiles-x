@@ -163,7 +163,7 @@ Components:
 - Stack: the CLI (0.9.33) generates and manages the compose project: engine iii 0.25.1 plus containers state 0.22.22 (same `state_store.db` path as before), http 0.22.8 (REST 3111, viewer 3113) and the agentmemory worker itself. Project files live under `~/.local/share/agentmemory/compose/` and `compose-state/`.
 - Weekly maintenance: `agentmemory-maint.timer` (Sun 04:00 +15m jitter, Persistent) runs `~/.local/bin/agentmemory-maint` (repo-symlinked, registered in `dots.sh`): eviction pass, then bm25 index rebuild (stop unit, move `state_store.db/mem%3Aindex*` aside, start, wait livez, sanity smart-search, delete stale shards only on success; auto-restore on failure).
 - Evict cost trap: the real evict pass recovers each stale session individually; with `AGENTMEMORY_AUTO_COMPRESS=true` plus a provider key that is one LLM summarize per session. The script dry-runs first and skips the real pass when staleSessions > 200. Bulk catch-ups must be supervised.
-- Lean env (`~/.agentmemory/.env`, mode 600): `AGENTMEMORY_AUDIT_RETENTION_MONTHS=9`, `AGENTMEMORY_CAPTURE_OUTPUT_MAX=3000`, `CONSOLIDATION_INTERVAL_MS=43200000`, `AGENTMEMORY_III_VERSION=0.25.1` (must track the CLI's engine pin). Keep `EMBEDDING_PROVIDER` unset (BM25-only; enabling embeddings grows RAM).
+- Lean env (`~/.agentmemory/.env`, mode 600): `AGENTMEMORY_AUDIT_RETENTION_MONTHS=9`, `AGENTMEMORY_CAPTURE_OUTPUT_MAX=3000`, `CONSOLIDATION_INTERVAL_MS=43200000`, `AGENTMEMORY_III_VERSION=0.25.1` (must track the CLI's engine pin). `EMBEDDING_PROVIDER=openai` is the intended state (openai embeddings on, 1536 dims; RAM cost accepted, confirmed 2026-12-04).
 
 Management:
 

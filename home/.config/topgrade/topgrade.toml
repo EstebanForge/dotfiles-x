@@ -101,6 +101,7 @@ cleanup = true
 
 # Custom commands
 [commands]
+"Atuin" = "if [ -x \"$HOME/.atuin/bin/atuin\" ]; then \"$HOME/.atuin/bin/atuin\" update; fi"
 "Homebrew Extra" = "brew cleanup"
 "Pi Update all" = "pi update --all"
 "Pi Update models" = "pi update --models"

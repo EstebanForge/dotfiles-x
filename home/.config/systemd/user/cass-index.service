@@ -1,0 +1,7 @@
+[Unit]
+Description=cass session-index refresh (weekly)
+
+[Service]
+Type=oneshot
+ExecStart=/home/linuxbrew/.linuxbrew/bin/cass index
+TimeoutStartSec=30min

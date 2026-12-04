@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly cass session-index refresh
+
+[Timer]
+# 05:00, one hour after agentmemory-maint, so the two never overlap
+OnCalendar=Sun *-*-* 05:00:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

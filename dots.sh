@@ -245,6 +245,8 @@ setup_dotfiles() {
         dotfiles+=(".config/systemd/user/herdr.service:.config/systemd/user/herdr.service")
         dotfiles+=(".config/systemd/user/gnome-keyring-unlock.service:.config/systemd/user/gnome-keyring-unlock.service")
         dotfiles+=(".local/bin/gnome-keyring-unlock-empty.py:.local/bin/gnome-keyring-unlock-empty.py")
+        dotfiles+=(".config/systemd/user/cass-index.service:.config/systemd/user/cass-index.service")
+        dotfiles+=(".config/systemd/user/cass-index.timer:.config/systemd/user/cass-index.timer")
         # Ptyxis terminal palettes (Catppuccin). Ptyxis reads .palette files
         # from ~/.local/share/org.gnome.Ptyxis/palettes/ at runtime.
         dotfiles+=(".local/share/org.gnome.Ptyxis/palettes/Catppuccin Latte.palette:.local/share/org.gnome.Ptyxis/palettes/Catppuccin Latte.palette")
@@ -401,6 +403,8 @@ cleanup_symlinks() {
         ".local/bin/gnome-keyring-unlock-empty.py"
         ".config/systemd/user/agentmemory-maint.service"
         ".config/systemd/user/agentmemory-maint.timer"
+        ".config/systemd/user/cass-index.service"
+        ".config/systemd/user/cass-index.timer"
         ".config/systemd/user/herdr.service"
         ".local/bin/dev-backup.sh"
         ".local/bin/clip2zen"
@@ -502,6 +506,8 @@ show_status() {
         dotfiles+=(".config/systemd/user/herdr.service:.config/systemd/user/herdr.service")
         dotfiles+=(".config/systemd/user/gnome-keyring-unlock.service:.config/systemd/user/gnome-keyring-unlock.service")
         dotfiles+=(".local/bin/gnome-keyring-unlock-empty.py:.local/bin/gnome-keyring-unlock-empty.py")
+        dotfiles+=(".config/systemd/user/cass-index.service:.config/systemd/user/cass-index.service")
+        dotfiles+=(".config/systemd/user/cass-index.timer:.config/systemd/user/cass-index.timer")
         dotfiles+=(".local/share/org.gnome.Ptyxis/palettes/Catppuccin Latte.palette:.local/share/org.gnome.Ptyxis/palettes/Catppuccin Latte.palette")
         dotfiles+=(".local/share/org.gnome.Ptyxis/palettes/Catppuccin Frappe.palette:.local/share/org.gnome.Ptyxis/palettes/Catppuccin Frappe.palette")
         dotfiles+=(".local/share/org.gnome.Ptyxis/palettes/Catppuccin Macchiato.palette:.local/share/org.gnome.Ptyxis/palettes/Catppuccin Macchiato.palette")

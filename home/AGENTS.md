@@ -155,7 +155,7 @@ Gate: `ss -tln '( sport = :443 )'`. A listener on `100.100.10.10` (tailscale0) i
 
 Problem: agentmemory runs on `attd-zenless` machine as a systemd --user service. The iii engine heap-loads the whole state store, so RAM tracks store size and grows without maintenance. Deletions never shrink the persisted bm25 index shards; only an index rebuild does.
 
-Solution (applied 2026-10-26): pruned 50k stale observations (engine RSS 3.97G to 1.16G, store 3.1G to 240M). Solution (applied 2026-11-15): dropped the hand-rolled engine launcher for the stock CLI compose flow after a CLI/engine version-skew crash loop (see Notes).
+Solution (applied 2026-10-26): pruned 50k stale observations (engine RSS 3.97G to 1.16G, store 3.1G to 240M). Solution (applied 2026-11-15): dropped the hand-rolled engine launcher for the stock CLI compose flow after a CLI/engine version-skew crash loop (see Notes). Solution (applied 2026-12-06): repointed the worker's pinned Homebrew Cellar node path to the version-independent `/home/linuxbrew/.linuxbrew/opt/node` after a brew Node upgrade left the old pin missing and the unit crash-looping (worker exit 127, counter 1050; see Notes).
 
 Components:
 
@@ -182,6 +182,7 @@ Notes:
 - Version coupling: the CLI pins iii via `III_PINNED_VERSION` (0.9.33 -> 0.25.1) and probes `state::list_keys` at boot; a stale engine never registers it and the unit crash-loops (2026-11-15: 118 restarts over ~5h after the weekly maintenance restart loaded the new CLI). `AGENTMEMORY_III_VERSION` in `.env` overrides the pin; bump it with every CLI update or delete it.
 - iii 0.25.1 rejects legacy config.yaml worker blocks (`UNSUPPORTED_CONFIG_WORKERS`). Never reintroduce the old `~/.config/agentmemory/iii.yaml` worker list or the deleted `agentmemory-local` launcher (removed 2026-11-15).
 - Stop the stack through `systemctl --user stop agentmemory`; a bare `agentmemory stop` exits cleanly and leaves the unit inactive.
+- The CLI-generated `worker-compose.yaml` pins absolute Homebrew Cellar node paths (worker `run:` command and `PATH` env). A brew Node upgrade deletes the old versioned dir, the worker exits `127` (`CHILD_EXITED_BEFORE_REGISTRATION`), compose rolls back, and the unit restart-loops every ~15s. Repoint pins to `/home/linuxbrew/.linuxbrew/opt/node` (upgrade-proof symlink); the edit needs no restart, the loop self-heals on the next cycle, and the `.bak.<timestamp>` backup marks each intervention (2026-12-06: counter 1050).
 - REST bearer secret lives in `~/.agentmemory/secret`; pi sessions get URL + secret via `~/.config/environment.d/agentmemory.conf`.
 - `~/.config/systemd/user` and `~/.local/bin/agentmemory-maint` are symlinks into the dotfiles repo; edit through either path, it is the same file.
 - After pruning observations, run a rebuild (or wait for the weekly timer): deletion alone does not lower RSS.

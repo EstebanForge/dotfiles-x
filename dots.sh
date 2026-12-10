@@ -614,7 +614,7 @@ sync_dotfiles() {
     fi
 
     # Push local changes
-    if git log origin/main..HEAD --oneline 2>/dev/null | grep -q .; then
+    if [[ -n "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]]; then
         print_status "Pushing local changes..."
         git push
         print_success "Push completed successfully"
@@ -666,7 +666,7 @@ push_to_remote() {
     fi
 
     # Push local commits.
-    if git log origin/main..HEAD --oneline 2>/dev/null | grep -q .; then
+    if [[ -n "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]]; then
         print_status "Pushing local changes..."
         if git push; then
             print_success "Push completed successfully"
@@ -814,6 +814,24 @@ run_zenless_mount_setup() {
         return 1
     fi
     bash "$runner" "${1:-install}"
+}
+
+# Time Machine exclusions for AI-tool and cache folders. macOS-only: the
+# exclusions live in Time Machine's own config (tmutil addexclusion -p), so
+# they are machine state, not symlinks. Run manually per Mac; sudo asks for
+# the password interactively.
+run_tm_exclusions() {
+    print_header "Time Machine Exclusions"
+    if [[ "$DISTRO" != "macos" ]]; then
+        print_error "Time Machine exclusions are macOS-only (this machine: $DISTRO)."
+        return 1
+    fi
+    local runner="$DOTFILES_DIR/scripts/tm_exclusions.sh"
+    if [[ ! -f "$runner" ]]; then
+        print_error "Time Machine exclusions script not found: $runner"
+        return 1
+    fi
+    bash "$runner" "${@+"$@"}"
 }
 
 # Function to show health check
@@ -1183,6 +1201,7 @@ COMMANDS:
     backup [run|list]         Run backup scripts (agentmemory, etc.)
     wheeltani                 Wayland-Wheeltani middle-mouse autoscroll (Fedora/Wayland)
     zenless-mount [action]    NFS mountpoint self-heal daemon (macOS; install/plist/status)
+    tm-exclusions [mode]      Time Machine exclusions for AI/cache folders (macOS; apply/--dry-run/--undo)
     version                   Show script version
     help                      Show this help message
 
@@ -1199,6 +1218,7 @@ EXAMPLES:
     dots crontab show                   # Show scheduled jobs
     dots wheeltani                     # (Re)run Wayland-Wheeltani mouse setup
     dots zenless-mount                 # (Re)install Zenless NFS mount self-heal
+    dots tm-exclusions                 # Exclude AI/cache folders from Time Machine
 
 FILES MANAGED:
     ~/AGENTS.md                         Agent protocol (all platforms)
@@ -1250,10 +1270,11 @@ show_menu() {
         printf '  %s10)%s  Cleanup symlinks\n' "$CYAN" "$NC"
         printf '  %s11)%s  Wayland-Wheeltani autoscroll setup\n' "$CYAN" "$NC"
         printf '  %s12)%s  Zenless NFS mount self-heal (macOS)\n' "$CYAN" "$NC"
-        printf '  %s13)%s  Show help\n' "$CYAN" "$NC"
+        printf '  %s13)%s  Time Machine exclusions (macOS)\n' "$CYAN" "$NC"
+        printf '  %s14)%s  Show help\n' "$CYAN" "$NC"
         printf '  %s0)%s   Exit\n' "$CYAN" "$NC"
         echo ""
-        read -r -p "Select an option [0-13]: " choice
+        read -r -p "Select an option [0-14]: " choice
 
         case "$choice" in
             1)  main install --packages --crontab --configure; return 0 ;;
@@ -1268,7 +1289,8 @@ show_menu() {
             10) main cleanup; return 0 ;;
             11) main wheeltani; return 0 ;;
             12) main zenless-mount; return 0 ;;
-            13) main help; return 0 ;;
+            13) main tm-exclusions; return 0 ;;
+            14) main help; return 0 ;;
             0|"q"|"quit"|"exit") echo "Bye."; return 0 ;;
             "")  echo "Bye."; return 0 ;;
             *) print_error "Invalid option: $choice" ;;
@@ -1361,6 +1383,9 @@ main() {
             ;;
         "zenless-mount")
             run_zenless_mount_setup "${args[0]:-install}"
+            ;;
+        "tm-exclusions")
+            run_tm_exclusions "${args[@]+"${args[@]}"}"
             ;;
         "help"|"-h"|"--help")
             show_help

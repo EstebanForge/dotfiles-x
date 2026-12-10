@@ -159,6 +159,7 @@ dots push                                # Commit local tracked changes and push
 dots backup [run|list]                   # Run backup scripts (agentmemory, etc.)
 dots wheeltani                           # Wayland-Wheeltani autoscroll setup (Fedora/Wayland)
 dots zenless-mount [action]              # NFS mountpoint self-heal daemon (macOS)
+dots tm-exclusions [apply|--dry-run|--undo]  # Time Machine exclusions for AI/cache folders (macOS)
 dots restore                             # Restore to latest commit
 dots restore <commit>                    # Restore to specific commit
 dots restore <commit> --force            # Skip confirmation prompt

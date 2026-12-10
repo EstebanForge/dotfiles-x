@@ -4,7 +4,7 @@ default:
 # Lint shell scripts (bash syntax + shellcheck)
 check:
     bash -n dots.sh scripts/*.sh scripts/lib/*.sh test/*.sh
-    shellcheck dots.sh test/smoke.sh
+    shellcheck dots.sh scripts/tm_exclusions.sh test/smoke.sh
 
 # Run sandbox smoke tests
 test:

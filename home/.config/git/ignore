@@ -127,5 +127,6 @@ config.codekit
 **/.pi-lens/
 **/.pi/
 **/.dunk/
+**/_artifacts/
 **/autoresearch.jsonl
 **/.claude/settings.local.json

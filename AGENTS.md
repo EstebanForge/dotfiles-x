@@ -22,6 +22,7 @@ The project uses a symlink-based approach with automation scripts to achieve thi
     *   `.gitconfig`: Git configuration with user details.
     *   `.config/git/ignore`: Global gitignore rules for all projects (canonical XDG path).
     *   `.secrets.example`: Secrets management template for API keys and sensitive data.
+    *   `~/.config/environment.d/secrets.conf` (machine-local, not in this repo): single home for API keys that systemd-spawned agents need (mode 600); `.bashrc` sources it with `set -a` so interactive shells get the same keys. Never duplicate a key back into `~/.secrets`.
     *   `.editorconfig`: Editor configuration for consistent coding style across tools.
     *   `.hushlogin`: Empty flag file that silences the "Last login" banner on terminal launch.
     *   `.tmux.conf`: tmux terminal multiplexer configuration.

@@ -192,6 +192,13 @@ if [[ -f ~/.secrets ]]; then
     source ~/.secrets
 fi
 
+# environment.d/secrets.conf is the single home for keys systemd-spawned agents need; export them to shells too
+if [[ -f ~/.config/environment.d/secrets.conf ]]; then
+    set -a
+    source ~/.config/environment.d/secrets.conf
+    set +a
+fi
+
 ######################################
 # Custom plugins                     #
 ######################################
